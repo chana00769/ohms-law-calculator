@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ohm Law Pro - PWA Edition</title>
+    
+    <!-- PWA Settings -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com">
+    <link rel="manifest" href='data:application/json,{"name":"Ohm Law Pro","short_name":"OhmPro","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"https://cdn-icons-png.flaticon.com","sizes":"512x512","type":"image/png"}]}'>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a;
+            --bg-gradient: radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%);
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --input-bg: #0f172a;
+            --border: rgba(255, 255, 255, 0.1);
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-gradient: radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.2) 0px, transparent 50%),
+                           radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.2) 0px, transparent 50%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --input-bg: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --primary: #0284c7;
+            --secondary: #4f46e5;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; transition: background-color 0.4s, color 0.4s, border-color 0.4s, transform 0.2s; }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .theme-toggle {
+            position: fixed; top: 15px; right: 15px; z-index: 100;
+            background: var(--card-bg); border: 1px solid var(--border);
+            width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            margin-top: 50px;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 800;
+            margin-bottom: 25px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .field { margin-bottom: 18px; }
+        .field label { 
+            display: block; font-size: 0.7rem; font-weight: 800; 
+            color: var(--text-dim); text-transform: uppercase; 
+            letter-spacing: 0.05em; margin-bottom: 6px; margin-left: 4px;
+        }
+        
+        .input-group {
+            display: flex; background: var(--input-bg); 
+            border: 2px solid var(--border); border-radius: 18px; overflow: hidden;
+        }
+        .input-group:focus-within { border-color: var(--primary); transform: translateY(-2px); }
+
+        input { 
+            flex: 1; background: transparent; border: none; 
+            color: var(--text-main); padding: 16px; font-size: 1.1rem; 
+            font-weight: 600; outline: none; width: 100%;
+        }
+        select { 
+            background: rgba(var(--primary), 0.05); border: none; 
+            border-left: 1px solid var(--border); color: var(--primary); 
+            font-weight: 800; padding: 0 15px; font-size: 0.9rem; cursor: pointer; outline: none;
+        }
+
+        input.updated { color: #10b981 !important; text-shadow: 0 0 8px rgba(16, 185, 129, 0.2); }
+
+        .btn-main {
+            width: 100%; padding: 18px; border-radius: 18px; border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; font-size: 1rem; font-weight: 800; cursor: pointer;
+            margin-top: 10px; box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+        }
+        .btn-main:active { transform: scale(0.96); }
+
+        #result-box {
+            display: none; margin-top: 25px; padding: 20px; 
+            background: rgba(0,0,0,0.05); border-radius: 24px; border: 1px solid var(--border);
+        }
+        #formula-text { 
+            white-space: pre-line; font-family: monospace; font-size: 0.85rem; 
+            color: var(--secondary); line-height: 1.6; margin-bottom: 15px;
+            background: var(--input-bg); padding: 15px; border-radius: 14px;
+        }
+
+        .btn-reset { 
+            width: 100%; background: transparent; border: none; 
+            color: #ef4444; font-weight: 700; margin-top: 15px; 
+            cursor: pointer; font-size: 0.85rem; opacity: 0.8;
+        }
+        .btn-reset:hover { opacity: 1; text-decoration: underline; }
+
+        .note { font-size: 0.7rem; color: var(--text-dim); text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body data-theme="dark">
+
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">☀️</button>
+
+<div class="card">
+    <h2>⚡ OHM'S PRO APP</h2>
+    
+    <div class="field">
+        <label>แรงดัน (Voltage - V)</label>
+        <div class="input-group">
+            <input type="number" id="v_val" placeholder="0.00" inputmode="decimal">
+            <select id="v_unit" data-prev="1" onchange="handleUnitSync(this)">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>กระแส (Current - I)</label>
+        <div class="input-group">
+            <input type="number" id="i_val" placeholder="0.00" inputmode="decimal">
+            <select id="i_unit" data-prev="1" onchange="handleUnitSync(this)">
+                <option value="1">A</option>
+                <option value="0.001">mA</option>
+                <option value="0.000001">µA</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>ความต้านทาน (Resistance - R)</label>
+        <div class="input-group">
+            <input type="number" id="r_val" placeholder="0.00" inputmode="decimal">
+            <select id="r_unit" data-prev="1" onchange="handleUnitSync(this)">
+                <option value="1">Ω</option>
+                <option value="1000">kΩ</option>
+                <option value="1000000">MΩ</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>กำลังไฟฟ้า (Power - P)</label>
+        <div class="input-group">
+            <input type="number" id="p_val" placeholder="0.00" inputmode="decimal">
+            <select id="p_unit" data-prev="1" onchange="handleUnitSync(this)">
+                <option value="1">W</option>
+                <option value="1000">kW</option>
+                <option value="0.001">mW</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="runCalculation()">คำนวณผลลัพธ์</button>
+
+    <div id="result-box">
+        <p style="margin:0 0 10px 5px; font-size:0.7rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Step-by-step Solution</p>
+        <div id="formula-text"></div>
+        <button class="btn-main" style="padding:12px; font-size:0.8rem; margin-top:0;" onclick="copyToClip()">📋 คัดลอกวิธีคิด</button>
+    </div>
+
+    <button class="btn-reset" onclick="location.reload()">ล้างข้อมูลระบบ</button>
+    <p class="note">Engineered for Engineers. Offline Support Active.</p>
+</div>
+
+<script>
+    // Theme Manager
+    function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.getAttribute('data-theme');
+        const isDark = current === 'dark';
+        root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        document.getElementById('themeBtn').innerText = isDark ? '🌙' : '☀️';
+    }
+
+    let reportText = "";
+
+    // Math Engine
+    function runCalculation() {
+        let v = getVal('v'), i = getVal('i'), r = getVal('r'), p = getVal('p');
+        const fields = [v, i, r, p].filter(x => x !== null);
+        
+        if (fields.length < 2) return alert("กรุณาระบุอย่างน้อย 2 ค่าเพื่อประมวลผล");
+
+        document.querySelectorAll('input').forEach(el => el.classList.remove('updated'));
+        const fmt = (n) => Number(n.toFixed(6));
+
+        if (v !== null && i !== null) { 
+            r = v/i; p = v*i; 
+            reportText = `หา R: V/I = ${fmt(v)}/${fmt(i)} = ${fmt(r)} Ω\nหา P: V*I = ${fmt(v)}*${fmt(i)} = ${fmt(p)} W`;
+        }
+        else if (v !== null && r !== null) { 
+            i = v/r; p = (v*v)/r; 
+            reportText = `หา I: V/R = ${fmt(v)}/${fmt(r)} = ${fmt(i)} A\nหา P: V²/R = ${fmt(v)}²/${fmt(r)} = ${fmt(p)} W`;
+        }
+        else if (v !== null && p !== null) { 
+            i = p/v; r = (v*v)/p; 
+            reportText = `หา I: P/V = ${fmt(p)}/${fmt(v)} = ${fmt(i)} A\nหา R: V²/P = ${fmt(v)}²/${fmt(p)} = ${fmt(r)} Ω`;
+        }
+        else if (i !== null && r !== null) { 
+            v = i*r; p = (i*i)*r; 
+            reportText = `หา V: I*R = ${fmt(i)}*${fmt(r)} = ${fmt(v)} V\nหา P: I²*R = ${fmt(i)}²*${fmt(r)} = ${fmt(p)} W`;
+        }
+        else if (i !== null && p !== null) { 
+            v = p/i; r = p/(i*i); 
+            reportText = `หา V: P/I = ${fmt(p)}/${fmt(i)} = ${fmt(v)} V\nหา R: P/I² = ${fmt(p)}/${fmt(i)}² = ${fmt(r)} Ω`;
+        }
+        else if (r !== null && p !== null) { 
+            v = Math.sqrt(p*r); i = Math.sqrt(p/r); 
+            reportText = `หา V: √(P*R) = √(${fmt(p)}*${fmt(r)}) = ${fmt(v)} V\nหา I: √(P/R) = √(${fmt(p)}/${fmt(r)}) = ${fmt(i)} A`;
+        }
+
+        updateField('v', v); updateField('i', i);
+        updateField('r', r); updateField('p', p);
+        
+        document.getElementById('formula-text').innerText = reportText;
+        document.getElementById('result-box').style.display = 'block';
+    }
+
+    function getVal(id) {
+        let val = document.getElementById(id + '_val').value;
+        return val === "" ? null : parseFloat(val) * parseFloat(document.getElementById(id + '_unit').value);
+    }
+
+    function updateField(id, total) {
+        let input = document.getElementById(id + '_val');
+        let select = document.getElementById(id + '_unit');
+        let unit = 1;
+        if (total > 0 && total < 1) {
+            unit = (id === 'i' && total < 0.001) ? 0.000001 : 0.001;
+        } else if (total >= 1000) {
+            unit = (id === 'r' && total >= 1000000) ? 1000000 : 1000;
+        }
+        select.value = unit;
+        select.setAttribute('data-prev', unit);
+        input.value = Number((total / unit).toFixed(6));
+        input.classList.add('updated');
+    }
+
+    function handleUnitSync(select) {
+        const input = document.getElementById(select.id.replace('_unit', '_val'));
+        let val = parseFloat(input.value);
+        if (!isNaN(val)) {
+            const prev = parseFloat(select.getAttribute('data-prev'));
+            const now = parseFloat(select.value);
+            input.value = Number(((val * prev) / now).toFixed(6));
+        }
+        select.setAttribute('data-prev', select.value);
+    }
+
+    function copyToClip() {
+        navigator.clipboard.writeText(reportText).then(() => alert("คัดลอกวิธีทำลงคลิปบอร์ดแล้ว"));
+    }
+
+    // Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        const sw = `self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+        const blob = new Blob([sw], {type: 'text/javascript'});
+        navigator.serviceWorker.register(URL.createObjectURL(blob));
+    }
+</script>
+</body>
+</html>
